@@ -28,15 +28,17 @@ public final class MenuListener implements Listener {
 
         String title = event.getView().getTitle();
 
-        if (!title.equals("Random Teleport | Menu")
-                && !title.equals("Duel Queue | Menu")) {
+        boolean rtpMenu = title.equals("Random Teleport | Menu");
+        boolean queueMenu = title.equals("Duel Queue | Menu");
+
+        if (!rtpMenu && !queueMenu) {
             return;
         }
 
         event.setCancelled(true);
 
-        if (event.getRawSlot() < 0
-                || event.getRawSlot() >= event.getView().getTopInventory().getSize()) {
+        if (event.getRawSlot() < 0 ||
+                event.getRawSlot() >= event.getView().getTopInventory().getSize()) {
             return;
         }
 
@@ -46,55 +48,77 @@ public final class MenuListener implements Listener {
             return;
         }
 
-        Material material = item.getType();
-
-        if (title.equals("Random Teleport | Menu")) {
-            handleRtpMenu(player, material);
+        if (rtpMenu) {
+            handleRtpMenu(player, item.getType());
         } else {
-            handleQueueMenu(player, material);
+            handleQueueMenu(player, item.getType());
         }
     }
 
     private void handleRtpMenu(Player player, Material material) {
         switch (material) {
-            case GRASS_BLOCK -> {
-                player.closeInventory();
-                player.sendMessage("§bRavexRTP §7» §fOverworld RTP selected.");
-            }
-            case NETHERRACK -> {
-                player.closeInventory();
-                player.sendMessage("§bRavexRTP §7» §fNether RTP selected.");
-            }
-            case END_STONE -> {
-                player.closeInventory();
-                player.sendMessage("§bRavexRTP §7» §fEnd RTP selected.");
-            }
+            case GRASS_BLOCK -> teleport(player, "overworld");
+            case NETHERRACK -> teleport(player, "nether");
+            case END_STONE -> teleport(player, "end");
             case SHIELD -> menuManager.openQueueMenu(player);
             default -> {
             }
         }
     }
 
+    private void teleport(Player player, String worldKey) {
+        player.closeInventory();
+
+        boolean success = plugin.getRtpManager().teleport(player, worldKey);
+
+        if (success) {
+            player.sendMessage("§bRavexRTP §7» §fFinding a safe location...");
+        } else {
+            player.sendMessage("§bRavexRTP §7» §cCould not find a safe location. Try again.");
+        }
+    }
+
     private void handleQueueMenu(Player player, Material material) {
         switch (material) {
-            case GRASS_BLOCK -> {
-                player.closeInventory();
-                player.sendMessage("§bRavexRTP §7» §fOverworld queue selected.");
-            }
-            case NETHERRACK -> {
-                player.closeInventory();
-                player.sendMessage("§bRavexRTP §7» §fNether queue selected.");
-            }
-            case END_STONE -> {
-                player.closeInventory();
-                player.sendMessage("§bRavexRTP §7» §fEnd queue selected.");
-            }
-            case OAK_DOOR -> {
-                player.closeInventory();
-                player.sendMessage("§cRavexRTP §7» §fQueue leave selected.");
-            }
+            case GRASS_BLOCK -> joinQueue(player, "overworld");
+            case NETHERRACK -> joinQueue(player, "nether");
+            case END_STONE -> joinQueue(player, "end");
+            case OAK_DOOR -> leaveQueue(player);
             default -> {
             }
+        }
+    }
+
+    private void joinQueue(Player player, String worldKey) {
+        String worldName = plugin.getConfig()
+                .getString("worlds." + worldKey + ".world");
+
+        if (worldName == null || worldName.isBlank()) {
+            player.sendMessage("§bRavexRTP §7» §cThis world is not configured.");
+            return;
+        }
+
+        player.closeInventory();
+
+        boolean joined = plugin.getQueueManager().join(player, worldName);
+
+        if (joined) {
+            player.sendMessage("§bRavexRTP §7» §fYou joined the "
+                    + worldKey + " queue.");
+        } else {
+            player.sendMessage("§bRavexRTP §7» §cYou are already in this queue.");
+        }
+    }
+
+    private void leaveQueue(Player player) {
+        player.closeInventory();
+
+        boolean left = plugin.getQueueManager().leave(player);
+
+        if (left) {
+            player.sendMessage("§bRavexRTP §7» §fYou left the queue.");
+        } else {
+            player.sendMessage("§bRavexRTP §7» §cYou are not in a queue.");
         }
     }
 }
