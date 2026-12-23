@@ -33,13 +33,18 @@ public final class QueueCommand implements CommandExecutor {
         }
 
         if (args.length > 0 && args[0].equalsIgnoreCase("leave")) {
-            player.sendMessage("§cYou are not currently connected to the queue system.");
+            boolean left = plugin.getQueueManager().leave(player);
+
+            if (left) {
+                player.sendMessage("§bRavexRTP §7» §fYou left the queue.");
+            } else {
+                player.sendMessage("§cYou are not currently in a queue.");
+            }
+
             return true;
         }
 
-        player.sendMessage("§bRavexRTP §7» §fOpening Duel Queue menu...");
-
-        // Queue menu integration will be connected to the finalized queue manager.
+        plugin.getMenuManager().openQueueMenu(player);
         return true;
     }
 }
