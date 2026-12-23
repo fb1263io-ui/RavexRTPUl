@@ -1,3 +1,4 @@
+
 package me.ravex.rtp;
 
 import me.ravex.rtp.command.AdminCommand;
@@ -66,7 +67,7 @@ public final class RavexRTP extends JavaPlugin {
 
     private void registerListeners() {
         getServer().getPluginManager().registerEvents(
-                new MenuListener(this), this);
+                new MenuListener(this, menuManager), this);
 
         getServer().getPluginManager().registerEvents(
                 new MovementListener(this), this);
