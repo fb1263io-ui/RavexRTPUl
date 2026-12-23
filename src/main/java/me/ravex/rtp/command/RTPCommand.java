@@ -1,3 +1,4 @@
+
 package me.ravex.rtp.command;
 
 import me.ravex.rtp.RavexRTP;
@@ -31,9 +32,7 @@ public final class RTPCommand implements CommandExecutor {
             return true;
         }
 
-        player.sendMessage("§bRavexRTP §7» §fOpening Random Teleport menu...");
-
-        // Menu integration will be connected to the finalized GUI manager.
+        plugin.getMenuManager().openRtpMenu(player);
         return true;
     }
 }
