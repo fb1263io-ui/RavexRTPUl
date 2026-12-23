@@ -1,4 +1,3 @@
-
 package me.ravex.rtp.command;
 
 import me.ravex.rtp.RavexRTP;
@@ -33,14 +32,7 @@ public final class QueueCommand implements CommandExecutor {
         }
 
         if (args.length > 0 && args[0].equalsIgnoreCase("leave")) {
-            boolean left = plugin.getQueueManager().leave(player);
-
-            if (left) {
-                player.sendMessage("§bRavexRTP §7» §fYou left the queue.");
-            } else {
-                player.sendMessage("§cYou are not currently in a queue.");
-            }
-
+            plugin.getQueueManager().leaveQueue(player);
             return true;
         }
 
