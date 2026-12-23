@@ -1,0 +1,61 @@
+
+name: RavexRTP
+version: 1.0.0
+main: me.ravex.rtp.RavexRTP
+api-version: '26.2'
+author: Ravex
+description: Random Teleport and Duel Queue plugin for RavexSMP
+
+commands:
+  rtp:
+    description: Open the Random Teleport menu
+    usage: /rtp [world]
+    permission: skrtp.use
+
+  rtpq:
+    description: Open the RTP Duel Queue menu
+    usage: /rtpq [world|leave]
+    aliases:
+      - rtpqueue
+    permission: skrtp.queue
+
+  rtpqueuetoggle:
+    description: Toggle RTP Queue announcements
+    usage: /rtpqueuetoggle
+    permission: skrtp.queue
+
+  skrtp:
+    description: RavexRTP administration command
+    usage: /skrtp reload
+    permission: ravexrtp.admin
+
+permissions:
+  skrtp.use:
+    description: Allows using Random Teleport
+    default: true
+
+  skrtp.bypass-warmup:
+    description: Bypass RTP warmup
+    default: op
+
+  skrtp.bypass-cooldown:
+    description: Bypass RTP cooldown
+    default: op
+
+  skrtp.queue:
+    description: Allows joining Duel Queue
+    default: true
+
+  skrtp.queue.bypass-cooldown:
+    description: Bypass Duel Queue join cooldown
+    default: op
+
+  ravexrtp.admin:
+    description: Allows managing RavexRTP
+    default: op
+    children:
+      skrtp.use: true
+      skrtp.bypass-warmup: true
+      skrtp.bypass-cooldown: true
+      skrtp.queue: true
+      skrtp.queue.bypass-cooldown: true
